@@ -19,7 +19,7 @@ passlib[bcrypt]==1.7.4
 python-multipart==0.0.6
 
 # File handling
-Pillow==10.1.0
+Pillow==12.1.1
 python-magic==0.4.27
 aiofiles==23.2.1
 
