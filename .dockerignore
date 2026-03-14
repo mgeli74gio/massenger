@@ -1,0 +1,38 @@
+# Git
+.git
+.gitignore
+
+# Python
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache
+.coverage
+htmlcov
+
+# Virtual environment
+venv
+env
+.env
+*.env
+
+# IDE
+.vscode
+.idea
+
+# Logs
+logs
+*.log
+
+# Docker
+Dockerfile
+.dockerignore
+docker-compose*.yml
+
+# Uploads
+uploads/*
+!uploads/.gitkeep
+
+# Tests
+tests

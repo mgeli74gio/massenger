@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CORS Test</title>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        button { padding: 10px; margin: 5px; cursor: pointer; }
+        .success { color: green; }
+        .error { color: red; }
+        pre { background: #f4f4f4; padding: 10px; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <h2>🔧 CORS Тест</h2>
+    
+    <div>
+        <label>API URL:</label>
+        <input type="text" id="apiUrl" value="http://127.0.0.1:8001" size="30">
+    </div>
+    
+    <button onclick="testCORS()">Тест CORS</button>
+    <button onclick="testLogin()">Тест входа</button>
+    
+    <h3>Результат:</h3>
+    <pre id="result">Нажмите кнопку для теста...</pre>
+
+    <script>
+        function log(message) {
+            document.getElementById('result').innerHTML = message;
+        }
+        
+        async function testCORS() {
+            const apiUrl = document.getElementById('apiUrl').value;
+            
+            try {
+                log('Отправка запроса OPTIONS...');
+                
+                // Тест с обычным запросом
+                const response = await fetch(apiUrl);
+                const data = await response.json();
+                log('✅ Успех! Сервер отвечает:\n' + JSON.stringify(data, null, 2));
+                
+            } catch (error) {
+                log('❌ Ошибка CORS:\n' + error);
+                
+                // Дополнительная информация
+                if (error.message.includes('CORS')) {
+                    log('❌ Ошибка CORS. Проверьте настройки сервера:\n' +
+                        '1. Сервер должен разрешать CORS\n' +
+                        '2. URL должен быть правильным\n' +
+                        '3. Порт должен совпадать');
+                }
+            }
+        }
+        
+        async function testLogin() {
+            const apiUrl = document.getElementById('apiUrl').value;
+            
+            try {
+                log('Попытка входа...');
+                
+                const response = await fetch(`${apiUrl}/api/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        username: 'testuser',
+                        password: 'test123'
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    log('✅ Вход успешен!\n' + JSON.stringify(data, null, 2));
+                } else {
+                    log('❌ Ошибка сервера:\n' + JSON.stringify(data, null, 2));
+                }
+                
+            } catch (error) {
+                log('❌ Ошибка CORS:\n' + error);
+            }
+        }
+    </script>
+</body>
+</html>

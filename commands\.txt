@@ -1,0 +1,5 @@
+docker compose up -d
+uvicorn server.rest_api:app --reload --port 8001
+python server/websocket_server.py
+cd client/web
+python -m http.server 8080

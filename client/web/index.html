@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messenger Web</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Login Screen -->
+        <div id="login-screen" class="screen active">
+            <div class="auth-container">
+                <div class="auth-tabs">
+                    <button class="tab-btn active" data-tab="login">Login</button>
+                    <button class="tab-btn" data-tab="register">Register</button>
+                </div>
+                
+                <form id="login-form" class="auth-form active">
+                    <h2>Welcome Back!</h2>
+                    <div class="form-group">
+                        <input type="text" id="login-username" placeholder="Username" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="password" id="login-password" placeholder="Password" required>
+                    </div>
+                    <button type="submit" class="btn-primary">Login</button>
+                </form>
+                
+                <form id="register-form" class="auth-form">
+                    <h2>Create Account</h2>
+                    <div class="form-group">
+                        <input type="text" id="register-username" placeholder="Username" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="password" id="register-password" placeholder="Password" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="email" id="register-email" placeholder="Email (optional)">
+                    </div>
+                    <div class="form-group">
+                        <input type="text" id="register-phone" placeholder="Phone (optional)">
+                    </div>
+                    <div class="form-group">
+                        <input type="text" id="register-firstname" placeholder="First Name">
+                    </div>
+                    <div class="form-group">
+                        <input type="text" id="register-lastname" placeholder="Last Name">
+                    </div>
+                    <button type="submit" class="btn-primary">Register</button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Main App Screen -->
+        <div id="main-screen" class="screen">
+            <div class="sidebar">
+                <div class="user-profile">
+                    <img src="default-avatar.png" alt="Avatar" id="user-avatar">
+                    <div class="user-info">
+                        <span id="user-name">Loading...</span>
+                        <span id="user-status" class="status online">Online</span>
+                    </div>
+                    <button id="logout-btn" class="btn-icon">⚡</button>
+                </div>
+                
+                <div class="search-bar">
+                    <input type="text" id="search-input" placeholder="Search chats or users...">
+                </div>
+                
+                <div class="chats-list" id="chats-list">
+                    <!-- Chats will be loaded here -->
+                </div>
+            </div>
+            
+            <div class="chat-area">
+                <div class="chat-header" id="chat-header">
+                    <!-- Chat header will be shown here -->
+                </div>
+                
+                <div class="messages-container" id="messages-container">
+                    <!-- Messages will be shown here -->
+                </div>
+                
+                <div class="message-input-area">
+                    <button id="attach-btn" class="btn-icon">📎</button>
+                    <input type="text" id="message-input" placeholder="Type a message...">
+                    <button id="send-btn" class="btn-primary">Send</button>
+                </div>
+            </div>
+            
+            <div class="right-sidebar" id="right-sidebar">
+                <!-- User info / Chat details -->
+            </div>
+        </div>
+        
+        <!-- Call Modal -->
+        <div id="call-modal" class="modal">
+            <div class="modal-content">
+                <div class="call-container">
+                    <video id="local-video" autoplay muted></video>
+                    <video id="remote-video" autoplay></video>
+                    <div class="call-controls">
+                        <button id="mute-btn" class="btn-icon">🎤</button>
+                        <button id="video-btn" class="btn-icon">📹</button>
+                        <button id="end-call-btn" class="btn-danger">End Call</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="app-fixed.js"></script>
+</body>
+</html>

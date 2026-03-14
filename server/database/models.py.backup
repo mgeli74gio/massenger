@@ -1,0 +1,196 @@
+from sqlalchemy import create_engine, Column, Integer, String, DateTime, ForeignKey, Boolean, Text, LargeBinary, JSON, Float
+from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy.orm import relationship
+from sqlalchemy.dialects.postgresql import UUID, ARRAY
+import uuid
+from datetime import datetime
+
+Base = declarative_base()
+
+class User(Base):
+    __tablename__ = 'users'
+    
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    username = Column(String(50), unique=True, nullable=False, index=True)
+    phone_number = Column(String(20), unique=True, index=True)
+    email = Column(String(100), unique=True, index=True)
+    password_hash = Column(String(128), nullable=False)
+    
+    # Профиль
+    first_name = Column(String(50))
+    last_name = Column(String(50))
+    bio = Column(Text)
+    avatar_url = Column(String(500))
+    status = Column(String(100), default="Hey there! I'm using Messenger")
+    
+    # Криптография
+    public_key = Column(Text)  # Для E2E шифрования
+    signed_pre_key = Column(Text)
+    one_time_pre_keys = Column(JSON)
+    
+    # Статус
+    is_online = Column(Boolean, default=False)
+    last_seen = Column(DateTime)
+    is_verified = Column(Boolean, default=False)
+    is_deleted = Column(Boolean, default=False)
+    
+    # Настройки
+    settings = Column(JSON, default={})
+    devices = relationship("UserDevice", back_populates="user")
+    
+    # Таймстемпы
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    
+    # Связи
+    contacts = relationship("Contact", foreign_keys="Contact.user_id", back_populates="user")
+    contact_of = relationship("Contact", foreign_keys="Contact.contact_id", back_populates="contact")
+    chats = relationship("ChatMember", back_populates="user")
+    messages = relationship("Message", foreign_keys="Message.sender_id", back_populates="sender")
+    
+class UserDevice(Base):
+    __tablename__ = 'user_devices'
+    
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id = Column(UUID(as_uuid=True), ForeignKey('users.id', ondelete='CASCADE'))
+    device_name = Column(String(100))
+    device_type = Column(String(20))  # mobile, desktop, web
+    push_token = Column(String(500))  # Для push-уведомлений
+    last_active = Column(DateTime, default=datetime.utcnow)
+    
+    user = relationship("User", back_populates="devices")
+
+class Contact(Base):
+    __tablename__ = 'contacts'
+    
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id = Column(UUID(as_uuid=True), ForeignKey('users.id', ondelete='CASCADE'))
+    contact_id = Column(UUID(as_uuid=True), ForeignKey('users.id', ondelete='CASCADE'))
+    nickname = Column(String(50))
+    is_blocked = Column(Boolean, default=False)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    
+    user = relationship("User", foreign_keys=[user_id], back_populates="contacts")
+    contact = relationship("User", foreign_keys=[contact_id], back_populates="contact_of")
+
+class Chat(Base):
+    __tablename__ = 'chats'
+    
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    name = Column(String(100))
+    type = Column(String(20))  # private, group, channel
+    avatar_url = Column(String(500))
+    
+    # Для групп
+    created_by = Column(UUID(as_uuid=True), ForeignKey('users.id'))
+    is_public = Column(Boolean, default=False)
+    invite_link = Column(String(200))
+    
+    # Настройки
+    permissions = Column(JSON, default={})
+    encryption_key = Column(LargeBinary)  # Зашифрованный ключ для группы
+    
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    
+    members = relationship("ChatMember", back_populates="chat")
+    messages = relationship("Message", back_populates="chat")
+    creator = relationship("User", foreign_keys=[created_by])
+
+class ChatMember(Base):
+    __tablename__ = 'chat_members'
+    
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id = Column(UUID(as_uuid=True), ForeignKey('users.id', ondelete='CASCADE'))
+    chat_id = Column(UUID(as_uuid=True), ForeignKey('chats.id', ondelete='CASCADE'))
+    role = Column(String(20), default='member')  # creator, admin, member
+    joined_at = Column(DateTime, default=datetime.utcnow)
+    last_read_message_id = Column(UUID(as_uuid=True), ForeignKey('messages.id'))
+    muted_until = Column(DateTime)
+    
+    user = relationship("User", back_populates="chats")
+    chat = relationship("Chat", back_populates="members")
+
+class Message(Base):
+    __tablename__ = 'messages'
+    
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    sender_id = Column(UUID(as_uuid=True), ForeignKey('users.id', ondelete='CASCADE'))
+    chat_id = Column(UUID(as_uuid=True), ForeignKey('chats.id', ondelete='CASCADE'))
+    
+    # Содержимое
+    content_type = Column(String(20))  # text, image, video, file, voice, location
+    content = Column(Text)  # Зашифрованный текст или ссылка на файл
+    encrypted_content = Column(LargeBinary)  # Для E2E шифрования
+    
+    # Метаданные
+    reply_to_id = Column(UUID(as_uuid=True), ForeignKey('messages.id'))
+    forwarded_from_id = Column(UUID(as_uuid=True), ForeignKey('messages.id'))
+    edited_at = Column(DateTime)
+    deleted_at = Column(DateTime)
+    
+    # Статус
+    is_read = Column(Boolean, default=False)
+    is_delivered = Column(Boolean, default=False)
+    read_by = Column(ARRAY(UUID(as_uuid=True)))  # Кто прочитал
+    
+    # Для медиа
+    media_url = Column(String(500))
+    media_size = Column(Integer)
+    media_duration = Column(Integer)  # Для аудио/видео
+    thumbnail_url = Column(String(500))
+    
+    # Геолокация
+    latitude = Column(Float)
+    longitude = Column(Float)
+    
+    created_at = Column(DateTime, default=datetime.utcnow, index=True)
+    
+    sender = relationship("User", back_populates="messages")
+    chat = relationship("Chat", back_populates="messages")
+    replies = relationship("Message", backref="parent", remote_side=[id])
+    forwarded = relationship("Message", backref="forwarded_from", remote_side=[id])
+
+class Call(Base):
+    __tablename__ = 'calls'
+    
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    chat_id = Column(UUID(as_uuid=True), ForeignKey('chats.id', ondelete='CASCADE'))
+    initiated_by = Column(UUID(as_uuid=True), ForeignKey('users.id'))
+    call_type = Column(String(20))  # voice, video
+    status = Column(String(20))  # initiated, ringing, ongoing, ended, missed
+    started_at = Column(DateTime)
+    ended_at = Column(DateTime)
+    duration = Column(Integer)  # в секундах
+    
+    chat = relationship("Chat")
+    initiator = relationship("User", foreign_keys=[initiated_by])
+
+class File(Base):
+    __tablename__ = 'files'
+    
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id = Column(UUID(as_uuid=True), ForeignKey('users.id', ondelete='CASCADE'))
+    filename = Column(String(255))
+    file_path = Column(String(500))
+    file_size = Column(Integer)
+    mime_type = Column(String(100))
+    hash = Column(String(64))  # SHA-256 для проверки целостности
+    is_encrypted = Column(Boolean, default=True)
+    uploaded_at = Column(DateTime, default=datetime.utcnow)
+    
+    user = relationship("User")
+
+class Story(Base):
+    __tablename__ = 'stories'
+    
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id = Column(UUID(as_uuid=True), ForeignKey('users.id', ondelete='CASCADE'))
+    media_url = Column(String(500))
+    media_type = Column(String(20))  # image, video
+    caption = Column(Text)
+    viewers = Column(ARRAY(UUID(as_uuid=True)))  # Кто посмотрел
+    expires_at = Column(DateTime)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    
+    user = relationship("User")

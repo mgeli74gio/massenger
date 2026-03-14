@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Простой тест входа</title>
+    <style>
+        body { font-family: Arial; padding: 20px; max-width: 400px; margin: 0 auto; }
+        input { width: 100%; padding: 8px; margin: 5px 0; }
+        button { width: 100%; padding: 10px; background: #4CAF50; color: white; border: none; cursor: pointer; }
+        .result { margin-top: 20px; padding: 10px; background: #f0f0f0; }
+    </style>
+</head>
+<body>
+    <h2>🔐 Тест входа</h2>
+    
+    <form id="loginForm">
+        <div>
+            <label>API URL:</label>
+            <input type="text" id="apiUrl" value="http://127.0.0.1:8001" />
+        </div>
+        <div>
+            <label>Логин:</label>
+            <input type="text" id="username" value="testuser" />
+        </div>
+        <div>
+            <label>Пароль:</label>
+            <input type="password" id="password" value="test123" />
+        </div>
+        <button type="submit">Войти</button>
+    </form>
+    
+    <div id="result" class="result">Готов к тесту...</div>
+
+    <script>
+        document.getElementById('loginForm').onsubmit = async (e) => {
+            e.preventDefault();
+            
+            const apiUrl = document.getElementById('apiUrl').value;
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = 'Отправка запроса...';
+            
+            try {
+                console.log('Отправка запроса на:', `${apiUrl}/api/auth/login`);
+                
+                const response = await fetch(`${apiUrl}/api/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                console.log('Статус ответа:', response.status);
+                
+                const data = await response.json();
+                resultDiv.innerHTML = `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+                
+                if (response.ok) {
+                    resultDiv.innerHTML += '<br><strong style="color:green">✅ Успех!</strong>';
+                } else {
+                    resultDiv.innerHTML += '<br><strong style="color:red">❌ Ошибка</strong>';
+                }
+                
+            } catch (error) {
+                console.error('Ошибка:', error);
+                resultDiv.innerHTML = `<strong style="color:red">❌ Ошибка: ${error.message}</strong>`;
+            }
+        };
+    </script>
+</body>
+</html>

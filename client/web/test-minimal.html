@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Минимальный тест</title>
+</head>
+<body>
+    <h2>Минимальный тест API</h2>
+    
+    <div>
+        <p>Статус: <span id="status">Проверка...</span></p>
+        <pre id="result" style="background:#f4f4f4; padding:10px;"></pre>
+    </div>
+
+    <script>
+        async function testAPI() {
+            const resultDiv = document.getElementById('result');
+            const statusDiv = document.getElementById('status');
+            
+            try {
+                statusDiv.innerText = 'Отправка запроса...';
+                resultDiv.innerText = '';
+                
+                // Тест 1: Проверка корневого эндпоинта
+                const response1 = await fetch('http://127.0.0.1:8001/');
+                const data1 = await response1.json();
+                resultDiv.innerText += '✅ Тест 1 (корневой): ' + JSON.stringify(data1) + '\n\n';
+                
+                // Тест 2: Регистрация
+                const response2 = await fetch('http://127.0.0.1:8001/api/auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        username: 'test' + Date.now(),
+                        password: 'test123',
+                        first_name: 'Test'
+                    })
+                });
+                const data2 = await response2.json();
+                resultDiv.innerText += '✅ Тест 2 (регистрация): ' + JSON.stringify(data2) + '\n\n';
+                
+                // Тест 3: Вход (если есть пользователь)
+                const response3 = await fetch('http://127.0.0.1:8001/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        username: 'testuser',
+                        password: 'test123'
+                    })
+                });
+                const data3 = await response3.json();
+                resultDiv.innerText += '✅ Тест 3 (вход): ' + JSON.stringify(data3) + '\n\n';
+                
+                statusDiv.innerText = '✅ Все тесты пройдены!';
+                
+            } catch (error) {
+                statusDiv.innerText = '❌ Ошибка!';
+                resultDiv.innerText = 'Ошибка: ' + error.message + '\n\n';
+                
+                // Детальная информация об ошибке
+                if (error.message.includes('CORS')) {
+                    resultDiv.innerText += 'Это CORS ошибка!\n';
+                    resultDiv.innerText += 'Проверьте:\n';
+                    resultDiv.innerText += '1. Что сервер запущен на порту 8001\n';
+                    resultDiv.innerText += '2. Что в rest_api.py есть CORSMiddleware\n';
+                    resultDiv.innerText += '3. Что allow_origins=["*"]\n';
+                }
+            }
+        }
+        
+        // Запускаем тест при загрузке страницы
+        testAPI();
+    </script>
+</body>
+</html>
